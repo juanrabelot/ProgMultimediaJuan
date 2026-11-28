@@ -10,6 +10,8 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+
 import java.util.ArrayList;
 
 public class AdaptadorCoches extends RecyclerView.Adapter<AdaptadorCoches.ViewHolder> {
@@ -58,7 +60,10 @@ public class AdaptadorCoches extends RecyclerView.Adapter<AdaptadorCoches.ViewHo
 
         holder.textViewModelo.setText(coche.getModelo());
         holder.textViewMarca.setText(coche.getMarca());
-        holder.imageViewCoche.setImageResource(coche.getImagen());
+
+        Glide.with(holder.itemView)
+                .load(coche.getImagen())
+                .into(holder.imageViewCoche);
 
         holder.itemView.setOnClickListener(v ->
                 Toast.makeText(
@@ -67,7 +72,6 @@ public class AdaptadorCoches extends RecyclerView.Adapter<AdaptadorCoches.ViewHo
                         Toast.LENGTH_SHORT
                 ).show()
         );
-
     }
 
     @Override

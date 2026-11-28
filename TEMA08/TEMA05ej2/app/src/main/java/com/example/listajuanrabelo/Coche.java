@@ -4,9 +4,9 @@ public class Coche {
 
     private String modelo;
     private String marca;
-    private int imagen;
+    private String imagen;
 
-    public Coche(String modelo, String marca, int imagen) {
+    public Coche(String modelo, String marca, String imagen) {
         this.modelo = modelo;
         this.marca = marca;
         this.imagen = imagen;
@@ -20,7 +20,7 @@ public class Coche {
         return marca;
     }
 
-    public int getImagen() {
+    public String getImagen() {
         return imagen;
     }
 }
