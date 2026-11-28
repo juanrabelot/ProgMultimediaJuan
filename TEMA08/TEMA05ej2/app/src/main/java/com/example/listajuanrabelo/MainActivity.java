@@ -1,19 +1,33 @@
 package com.example.listajuanrabelo;
-import androidx.recyclerview.widget.DividerItemDecoration;
+
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Toast;
+
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-
+import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity {
+
+    private static final String TAG = "MainActivity";
+
     RecyclerView recyclerViewCoches;
     ArrayList<Coche> listaCoches;
 
@@ -24,61 +38,31 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         recyclerViewCoches = findViewById(R.id.recyclerViewCoches);
-
         listaCoches = new ArrayList<>();
 
-        listaCoches.add(new Coche(
-                "Mustang GT",
-                "Ford",
-                R.drawable.mustang));
+        try {
+            JSONArray array = new JSONArray(leerRaw(R.raw.datos));
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject objeto = array.getJSONObject(i);
+                listaCoches.add(new Coche(
+                        objeto.getString("modelo"),
+                        objeto.getString("marca"),
+                        objeto.getString("imagen")
+                ));
+            }
+        } catch (IOException | JSONException e) {
+            Log.e(TAG, "Error al leer datos.json", e);
+            Toast.makeText(this, "Error al cargar los datos JSON", Toast.LENGTH_LONG).show();
+        }
 
-        listaCoches.add(new Coche(
-                "911 Turbo",
-                "Porsche",
-                R.drawable.porsche911));
-
-        listaCoches.add(new Coche(
-                "Aventador",
-                "Lamborghini",
-                R.drawable.aventador));
-
-        listaCoches.add(new Coche(
-                "Chiron",
-                "Bugatti",
-                R.drawable.chiron));
-
-        listaCoches.add(new Coche(
-                "Skyline GT-R R34",
-                "Nissan",
-                R.drawable.skyline));
-
-        listaCoches.add(new Coche(
-                "Supra MK4",
-                "Toyota",
-                R.drawable.supra));
-
-        listaCoches.add(new Coche(
-                "M3 E46",
-                "BMW",
-                R.drawable.m3e46));
-
-        listaCoches.add(new Coche(
-                "F40",
-                "Ferrari",
-                R.drawable.ferrarif40));
-
-        recyclerViewCoches.setLayoutManager(
-                new LinearLayoutManager(this));
-        DividerItemDecoration separador =
-                new DividerItemDecoration(
-                        this,
-                        DividerItemDecoration.VERTICAL);
-
+        recyclerViewCoches.setLayoutManager(new LinearLayoutManager(this));
+        DividerItemDecoration separador = new DividerItemDecoration(
+                this,
+                DividerItemDecoration.VERTICAL
+        );
         recyclerViewCoches.addItemDecoration(separador);
 
-        AdaptadorCoches adaptador =
-                new AdaptadorCoches(listaCoches);
-
+        AdaptadorCoches adaptador = new AdaptadorCoches(listaCoches);
         recyclerViewCoches.setAdapter(adaptador);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -86,5 +70,18 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+    }
+
+    private String leerRaw(int idRecurso) throws IOException {
+        try (InputStream entrada = getResources().openRawResource(idRecurso);
+             BufferedReader lector = new BufferedReader(
+                     new InputStreamReader(entrada, StandardCharsets.UTF_8))) {
+            StringBuilder texto = new StringBuilder();
+            String linea;
+            while ((linea = lector.readLine()) != null) {
+                texto.append(linea).append('\n');
+            }
+            return texto.toString();
+        }
     }
 }
