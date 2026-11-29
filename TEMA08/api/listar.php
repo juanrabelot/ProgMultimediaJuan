@@ -1,13 +1,11 @@
 <?php
-// MODELO: cambia la tabla y las columnas por las de tu tema
-// GET listar.php → todas las películas en JSON
+// GET listar.php todos los coches en JSON
 require_once __DIR__ . '/datos/ConexionBD.php';
-
 header('Content-Type: application/json; charset=utf-8');
 
 try {
     $bd = new ConexionBD();
-    $consulta = $bd->getConexion()->query('SELECT id, titulo, anio, imagen FROM peliculas ORDER BY id');
+    $consulta = $bd->getConexion()->query('SELECT id, modelo, marca, imagen FROM coches ORDER BY id');
     $filas = $consulta->fetchAll();
     echo json_encode($filas, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
 } catch (PDOException $e) {
