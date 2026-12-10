@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -19,6 +20,7 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.Volley;
+import com.google.android.material.progressindicator.CircularProgressIndicator;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -36,6 +38,7 @@ public class MainActivity extends AppCompatActivity {
     private ArrayList<Coche> listaCoches;
     private AdaptadorCoches adaptador;
     private RequestQueue cola;
+    private CircularProgressIndicator progressBarCoches;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,6 +47,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         recyclerViewCoches = findViewById(R.id.recyclerViewCoches);
+        progressBarCoches = findViewById(R.id.progressBarCoches);
         listaCoches = new ArrayList<>();
         recyclerViewCoches.setLayoutManager(new LinearLayoutManager(this));
 
@@ -108,19 +112,22 @@ public class MainActivity extends AppCompatActivity {
                 null,
                 this::rellenarLista,
                 error -> {
+                    progressBarCoches.setVisibility(View.GONE);
                     Log.e(TAG, "Error al cargar los coches", error);
                     Toast.makeText(
                             this,
-                            "No se pudo cargar la lista, comprueba que Apache está iniciado",
+                            "No se ha podido conectar con el servidor. Comprueba que Apache está iniciado.",
                             Toast.LENGTH_LONG
                     ).show();
                 }
         );
 
+        progressBarCoches.setVisibility(View.VISIBLE);
         cola.add(peticion);
     }
 
     private void rellenarLista(JSONArray array) {
+        progressBarCoches.setVisibility(View.GONE);
         listaCoches.clear();
 
         try {
