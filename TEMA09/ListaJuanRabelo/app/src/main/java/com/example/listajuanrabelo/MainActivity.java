@@ -111,7 +111,7 @@ public class MainActivity extends AppCompatActivity {
                     Log.e(TAG, "Error al cargar los coches", error);
                     Toast.makeText(
                             this,
-                            "No se pudo cargar la lista",
+                            "No se pudo cargar la lista, comprueba que Apache está iniciado",
                             Toast.LENGTH_LONG
                     ).show();
                 }
