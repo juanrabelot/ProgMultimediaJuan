@@ -1,11 +1,11 @@
 package com.example.listajuanrabelo;
 
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -65,13 +65,11 @@ public class AdaptadorCoches extends RecyclerView.Adapter<AdaptadorCoches.ViewHo
                 .load(coche.getImagen())
                 .into(holder.imageViewCoche);
 
-        holder.itemView.setOnClickListener(v ->
-                Toast.makeText(
-                        v.getContext(),
-                        coche.getModelo(),
-                        Toast.LENGTH_SHORT
-                ).show()
-        );
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(v.getContext(), DetalleActivity.class);
+            intent.putExtra(DetalleActivity.EXTRA_ID, coche.getId());
+            v.getContext().startActivity(intent);
+        });
     }
 
     @Override
